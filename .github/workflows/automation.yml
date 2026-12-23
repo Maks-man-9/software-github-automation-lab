@@ -1,0 +1,40 @@
+name: Weekly Project Report
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+jobs:
+  generate-report:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Generate project status report
+        run: |
+          echo "# Automated Project Report" > project-report.md
+          echo "" >> project-report.md
+          echo "- **Repository:** ${{ github.repository }}" >> project-report.md
+          echo "- **Branch:** ${{ github.ref_name }}" >> project-report.md
+          echo "- **Triggered by:** ${{ github.event_name }}" >> project-report.md
+          echo "- **Generated at (UTC):** $(date -u '+%Y-%m-%d %H:%M:%S UTC')" >> project-report.md
+          echo "- **Latest Commit:** $(git log -1 --pretty=format:'%h - %s')" >> project-report.md
+          echo "" >> project-report.md
+          echo "## Unit Test Summary" >> project-report.md
+          echo '```text' >> project-report.md
+          python -m unittest discover -v >> project-report.md 2>&1
+          echo '```' >> project-report.md
+
+      - name: Upload report artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: weekly-project-report
+          path: project-report.md
