@@ -14,7 +14,7 @@ jobs:
           GH_TOKEN: ${{ secrets.PROJECT_TOKEN }}
           ISSUE_URL: ${{ github.event.issue.html_url }}
           PROJECT_NUMBER: "2"
-          OWNER: "Maks-man-9"
+          OWNER: "@me"
         run: |
           # Ensure the issue is on the project board and get its item ID
           ITEM_ID=$(gh project item-add "$PROJECT_NUMBER" --owner "$OWNER" --url "$ISSUE_URL" --format json --jq '.id')
